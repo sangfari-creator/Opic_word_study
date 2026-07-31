@@ -1,0 +1,1251 @@
+ <!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPIc 단어 학습</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-box {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-container {
+            flex: 1;
+            margin-left: 1rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e8e8e8;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2 0%, #357abd 100%);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .progress-percent {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .category-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .category-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid #ddd;
+            background: white;
+            color: #333;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .category-btn:hover {
+            border-color: #4a90e2;
+        }
+
+        .category-btn.active {
+            background: #e3f0ff;
+            border-color: #4a90e2;
+            color: #4a90e2;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            user-select: none;
+        }
+
+        .card:hover {
+            border-color: #4a90e2;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.15);
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-word {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .card-pronunciation {
+            font-size: 14px;
+            color: #666;
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        .card-meaning {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .card-divider {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        .card-example-label {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-example {
+            font-size: 13px;
+            color: #555;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #ddd;
+            background: white;
+            color: #333;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: #4a90e2;
+            background: #f8f9ff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            color: #ccc;
+        }
+
+        .btn-study {
+            background: #e3f0ff;
+            border-color: #4a90e2;
+            color: #4a90e2;
+        }
+
+        .btn-study:hover {
+            background: #d0e5ff;
+        }
+
+        .btn-study.completed {
+            background: #e8f8f5;
+            border-color: #27ae60;
+            color: #27ae60;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            flex: 1;
+        }
+
+        .counter {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .tip {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .tip strong {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>OPIc 단어 학습</h1>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">전체 진도</div>
+                <div class="stat-value"><span id="studied">0</span> / <span id="total">100</span></div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-percent"><span id="percentage">0</span>%</div>
+            </div>
+        </div>
+
+        <div class="category-buttons" id="categoryButtons"></div>
+
+        <div class="card" id="card" onclick="toggleCard()">
+            <div class="card-label">영어 단어</div>
+            <div class="card-word" id="cardWord">word</div>
+            <div class="card-pronunciation" id="cardPronunciation">/pronunciation/</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-study" id="studyBtn" onclick="toggleStudied()">학습했어요</button>
+        </div>
+
+        <div class="navigation">
+            <button class="btn nav-btn" id="prevBtn" onclick="prevWord()">이전</button>
+            <div class="counter">
+                <span id="currentIndex">1</span> / <span id="totalIndex">100</span>
+            </div>
+            <button class="btn nav-btn" id="nextBtn" onclick="nextWord()">다음</button>
+        </div>
+
+        <div class="tip">
+            <strong>💡 학습 방법:</strong> 카드를 클릭하여 영어단어 ↔ 뜻 을 토글하세요. "다음" 버튼으로 다음 단어로 이동합니다.
+        </div>
+    </div>
+
+    <script>
+        const words = [
+            {
+                id: 1,
+                word: 'commute',
+                pronunciation: '/kəˈmjuːt/',
+                meaning: '출퇴근하다, 통근하다',
+                example: 'I commute to work by subway every day.',
+                category: '일상'
+            },
+            {
+                id: 2,
+                word: 'accomplish',
+                pronunciation: '/əˈkɑːmplɪʃ/',
+                meaning: '성취하다, 이루다',
+                example: 'She accomplished her goal through hard work.',
+                category: '성취'
+            },
+            {
+                id: 3,
+                word: 'spontaneous',
+                pronunciation: '/spɑːnˈteɪniəs/',
+                meaning: '즉흥적인, 자발적인',
+                example: 'We made a spontaneous decision to go on a trip.',
+                category: '성격'
+            },
+            {
+                id: 4,
+                word: 'nostalgic',
+                pronunciation: '/nɑːˈstældʒɪk/',
+                meaning: '향수 어린, 그리운',
+                example: 'That song makes me feel nostalgic.',
+                category: '감정'
+            },
+            {
+                id: 5,
+                word: 'versatile',
+                pronunciation: '/ˈvɜːrsətəl/',
+                meaning: '다목적의, 융통성 있는',
+                example: 'A smartphone is a versatile device.',
+                category: '특성'
+            },
+            {
+                id: 6,
+                word: 'procrastinate',
+                pronunciation: '/proʊˈkræstɪneɪt/',
+                meaning: '미루다, 게으름을 피우다',
+                example: 'I tend to procrastinate when I have deadlines.',
+                category: '행동'
+            },
+            {
+                id: 7,
+                word: 'meticulous',
+                pronunciation: '/məˈtɪkjələs/',
+                meaning: '꼼꼼한, 정확한',
+                example: 'She is meticulous about her work.',
+                category: '성격'
+            },
+            {
+                id: 8,
+                word: 'ambition',
+                pronunciation: '/æmˈbɪʃən/',
+                meaning: '야망, 포부',
+                example: 'His ambition is to become a successful entrepreneur.',
+                category: '성취'
+            },
+            {
+                id: 9,
+                word: 'resilient',
+                pronunciation: '/rɪˈzɪliənt/',
+                meaning: '탄력 있는, 회복력 있는',
+                example: 'A resilient person bounces back from failures.',
+                category: '성격'
+            },
+            {
+                id: 10,
+                word: 'perpetual',
+                pronunciation: '/pərˈpɛtʃuəl/',
+                meaning: '영구적인, 지속적인',
+                example: 'The city has perpetual traffic problems.',
+                category: '특성'
+            },
+            {
+                id: 11,
+                word: 'accommodate',
+                pronunciation: '/əˈkɑːmədeɪt/',
+                meaning: '수용하다, 편의를 봐주다',
+                example: 'The hotel accommodates guests with disabilities.',
+                category: '행동'
+            },
+            {
+                id: 12,
+                word: 'eloquent',
+                pronunciation: '/ˈɛləkwənt/',
+                meaning: '표현력 있는, 웅변의',
+                example: 'He gave an eloquent speech about social issues.',
+                category: '성격'
+            },
+            {
+                id: 13,
+                word: 'exuberant',
+                pronunciation: '/ɪɡˈzuːbərənt/',
+                meaning: '매우 신나는, 열정적인',
+                example: 'The exuberant crowd cheered loudly at the concert.',
+                category: '감정'
+            },
+            {
+                id: 14,
+                word: 'diligent',
+                pronunciation: '/ˈdɪlɪdʒənt/',
+                meaning: '부지런한, 성실한',
+                example: 'A diligent student studies regularly.',
+                category: '성격'
+            },
+            {
+                id: 15,
+                word: 'contemplate',
+                pronunciation: '/ˈkɑːntəmpleɪt/',
+                meaning: '숙고하다, 관상하다',
+                example: 'I sat by the window contemplating life.',
+                category: '행동'
+            },
+            {
+                id: 16,
+                word: 'meager',
+                pronunciation: '/ˈmiːɡər/',
+                meaning: '빈약한, 불충분한',
+                example: 'The salary was meager for such hard work.',
+                category: '특성'
+            },
+            {
+                id: 17,
+                word: 'turbulent',
+                pronunciation: '/ˈtɜːrbjələnt/',
+                meaning: '소란스러운, 불안정한',
+                example: 'The airplane encountered turbulent weather.',
+                category: '특성'
+            },
+            {
+                id: 18,
+                word: 'indifferent',
+                pronunciation: '/ɪnˈdɪfərənt/',
+                meaning: '무관심한, 중립적인',
+                example: 'He seemed indifferent to the outcome.',
+                category: '감정'
+            },
+            {
+                id: 19,
+                word: 'pragmatic',
+                pronunciation: '/præɡˈmætɪk/',
+                meaning: '실용적인, 현실적인',
+                example: 'We need a pragmatic approach to solve this problem.',
+                category: '성격'
+            },
+            {
+                id: 20,
+                word: 'transparent',
+                pronunciation: '/trænsˈpærənt/',
+                meaning: '투명한, 명백한',
+                example: 'The company is transparent about its finances.',
+                category: '특성'
+            },
+            {
+                id: 21,
+                word: 'meander',
+                pronunciation: '/miˈændər/',
+                meaning: '흘러가다, 구부러지다',
+                example: 'The river meanders through the valley.',
+                category: '행동'
+            },
+            {
+                id: 22,
+                word: 'jovial',
+                pronunciation: '/ˈdʒoʊviəl/',
+                meaning: '쾌활한, 명랑한',
+                example: 'He has a jovial personality that makes people smile.',
+                category: '성격'
+            },
+            {
+                id: 23,
+                word: 'cynical',
+                pronunciation: '/ˈsɪnɪkəl/',
+                meaning: '냉소적인, 의심많은',
+                example: 'He has a cynical view of human nature.',
+                category: '성격'
+            },
+            {
+                id: 24,
+                word: 'sarcastic',
+                pronunciation: '/sɑːrˈkæstɪk/',
+                meaning: '풍자적인, 빈정대는',
+                example: 'She made a sarcastic comment about his lateness.',
+                category: '행동'
+            },
+            {
+                id: 25,
+                word: 'pragmatism',
+                pronunciation: '/ˈpræɡmətɪzəm/',
+                meaning: '실용주의, 현실주의',
+                example: 'His pragmatism helped him succeed in business.',
+                category: '성격'
+            },
+            {
+                id: 26,
+                word: 'negotiate',
+                pronunciation: '/nɪˈɡoʊʃieɪt/',
+                meaning: '협상하다, 합의하다',
+                example: 'We need to negotiate the contract terms.',
+                category: '행동'
+            },
+            {
+                id: 27,
+                word: 'compromise',
+                pronunciation: '/ˈkɑːmprəmaɪz/',
+                meaning: '타협하다, 절충하다',
+                example: 'Both parties were willing to compromise.',
+                category: '행동'
+            },
+            {
+                id: 28,
+                word: 'perseverance',
+                pronunciation: '/pɜːrˈsɪvərəns/',
+                meaning: '인내심, 끈기',
+                example: 'Her perseverance paid off when she finally succeeded.',
+                category: '성격'
+            },
+            {
+                id: 29,
+                word: 'obstacle',
+                pronunciation: '/ˈɑːbstəkəl/',
+                meaning: '장애물, 방해물',
+                example: 'We faced many obstacles during the project.',
+                category: '특성'
+            },
+            {
+                id: 30,
+                word: 'initiative',
+                pronunciation: '/ɪˈnɪʃətɪv/',
+                meaning: '주도권, 첫 조치',
+                example: 'She took the initiative to start the new project.',
+                category: '행동'
+            },
+            {
+                id: 31,
+                word: 'innovative',
+                pronunciation: '/ˈɪnoʊveɪtɪv/',
+                meaning: '혁신적인, 창의적인',
+                example: 'The company is known for innovative products.',
+                category: '특성'
+            },
+            {
+                id: 32,
+                word: 'meticulous',
+                pronunciation: '/məˈtɪkjələs/',
+                meaning: '세세한, 꼼꼼한',
+                example: 'Her meticulous attention to detail impressed everyone.',
+                category: '성격'
+            },
+            {
+                id: 33,
+                word: 'spontaneity',
+                pronunciation: '/spɑːntəˈneɪɪti/',
+                meaning: '즉흥성, 자발성',
+                example: 'The spontaneity of the event made it fun.',
+                category: '특성'
+            },
+            {
+                id: 34,
+                word: 'bureaucracy',
+                pronunciation: '/bjuˈrɑːkrəsi/',
+                meaning: '관료제, 행정 절차',
+                example: 'The bureaucracy makes the process slow.',
+                category: '일상'
+            },
+            {
+                id: 35,
+                word: 'endeavor',
+                pronunciation: '/ɪnˈdɛvər/',
+                meaning: '노력하다, 시도하다',
+                example: 'I will endeavor to finish the project on time.',
+                category: '행동'
+            },
+            {
+                id: 36,
+                word: 'eloquence',
+                pronunciation: '/ˈɛləkwəns/',
+                meaning: '웅변, 표현력',
+                example: 'His eloquence impressed the audience.',
+                category: '성격'
+            },
+            {
+                id: 37,
+                word: 'tenacious',
+                pronunciation: '/təˈneɪʃəs/',
+                meaning: '끈기 있는, 고집 센',
+                example: 'A tenacious athlete never gives up.',
+                category: '성격'
+            },
+            {
+                id: 38,
+                word: 'ambiguous',
+                pronunciation: '/æmˈbɪɡjuəs/',
+                meaning: '모호한, 이중적인',
+                example: 'The instructions were ambiguous and confusing.',
+                category: '특성'
+            },
+            {
+                id: 39,
+                word: 'exasperate',
+                pronunciation: '/ɪɡˈzæspəreɪt/',
+                meaning: '화나게 하다, 짜증내게 하다',
+                example: 'His constant complaining exasperates me.',
+                category: '행동'
+            },
+            {
+                id: 40,
+                word: 'benevolent',
+                pronunciation: '/bəˈnɛvələnt/',
+                meaning: '친절한, 자선적인',
+                example: 'The benevolent organization helps the poor.',
+                category: '성격'
+            },
+            {
+                id: 41,
+                word: 'pertinent',
+                pronunciation: '/ˈpɜːrtɪnənt/',
+                meaning: '관련 있는, 적절한',
+                example: 'Your comments were pertinent to the discussion.',
+                category: '특성'
+            },
+            {
+                id: 42,
+                word: 'monotonous',
+                pronunciation: '/məˈnɑːtənəs/',
+                meaning: '단조로운, 지루한',
+                example: 'The monotonous job made me feel tired.',
+                category: '특성'
+            },
+            {
+                id: 43,
+                word: 'vivacious',
+                pronunciation: '/vɪˈveɪʃəs/',
+                meaning: '생기 있는, 쾌활한',
+                example: 'She has a vivacious personality.',
+                category: '성격'
+            },
+            {
+                id: 44,
+                word: 'languid',
+                pronunciation: '/ˈlæŋɡwɪd/',
+                meaning: '나른한, 무기력한',
+                example: 'The hot afternoon made everyone feel languid.',
+                category: '감정'
+            },
+            {
+                id: 45,
+                word: 'austere',
+                pronunciation: '/ɔːˈstɪr/',
+                meaning: '엄격한, 소박한',
+                example: 'The austere room had minimal furniture.',
+                category: '특성'
+            },
+            {
+                id: 46,
+                word: 'candid',
+                pronunciation: '/ˈkændɪd/',
+                meaning: '솔직한, 직설적인',
+                example: 'She gave a candid opinion about the project.',
+                category: '성격'
+            },
+            {
+                id: 47,
+                word: 'frivolous',
+                pronunciation: '/ˈfrɪvələs/',
+                meaning: '가벼운, 중요하지 않은',
+                example: 'Don\'t waste time on frivolous matters.',
+                category: '특성'
+            },
+            {
+                id: 48,
+                word: 'gregarious',
+                pronunciation: '/ɡrɪˈɡɛriəs/',
+                meaning: '무리짓는, 사교적인',
+                example: 'Humans are gregarious creatures who enjoy company.',
+                category: '성격'
+            },
+            {
+                id: 49,
+                word: 'malevolent',
+                pronunciation: '/məˈlɛvələnt/',
+                meaning: '악의 있는, 해로운',
+                example: 'The malevolent plan was discovered in time.',
+                category: '성격'
+            },
+            {
+                id: 50,
+                word: 'proficient',
+                pronunciation: '/prəˈfɪʃənt/',
+                meaning: '능숙한, 숙련된',
+                example: 'She is proficient in three languages.',
+                category: '성격'
+            },
+            {
+                id: 51,
+                word: 'oblige',
+                pronunciation: '/əˈblaɪdʒ/',
+                meaning: '도움을 주다, 의무가 있다',
+                example: 'I was happy to oblige her request.',
+                category: '행동'
+            },
+            {
+                id: 52,
+                word: 'obscure',
+                pronunciation: '/əbˈskjʊr/',
+                meaning: '불분명한, 모호한',
+                example: 'The meaning of the poem is obscure.',
+                category: '특성'
+            },
+            {
+                id: 53,
+                word: 'opulent',
+                pronunciation: '/ˈɑːpjulənt/',
+                meaning: '호화로운, 풍부한',
+                example: 'The opulent mansion impressed all the guests.',
+                category: '특성'
+            },
+            {
+                id: 54,
+                word: 'ornate',
+                pronunciation: '/ɔːrˈneɪt/',
+                meaning: '화려한, 장식이 많은',
+                example: 'The ornate decoration was beautiful.',
+                category: '특성'
+            },
+            {
+                id: 55,
+                word: 'paradox',
+                pronunciation: '/ˈpærədɑːks/',
+                meaning: '모순, 역설',
+                example: 'It\'s a paradox that she is brave yet fearful.',
+                category: '특성'
+            },
+            {
+                id: 56,
+                word: 'parochial',
+                pronunciation: '/pəˈroʊkiəl/',
+                meaning: '편협한, 지역적인',
+                example: 'His parochial views limited his understanding.',
+                category: '성격'
+            },
+            {
+                id: 57,
+                word: 'pellucid',
+                pronunciation: '/pəˈluːsɪd/',
+                meaning: '명확한, 투명한',
+                example: 'The author\'s pellucid writing is easy to understand.',
+                category: '특성'
+            },
+            {
+                id: 58,
+                word: 'pensive',
+                pronunciation: '/ˈpɛnsɪv/',
+                meaning: '생각에 잠긴, 사려 깊은',
+                example: 'She had a pensive expression on her face.',
+                category: '감정'
+            },
+            {
+                id: 59,
+                word: 'perfunctory',
+                pronunciation: '/pərˈfʌŋktəri/',
+                meaning: '형식적인, 성의 없는',
+                example: 'He gave a perfunctory apology.',
+                category: '행동'
+            },
+            {
+                id: 60,
+                word: 'petulant',
+                pronunciation: '/ˈpɛtʃulənt/',
+                meaning: '까다로운, 까칠한',
+                example: 'The petulant child refused to eat.',
+                category: '성격'
+            },
+            {
+                id: 61,
+                word: 'prodigal',
+                pronunciation: '/ˈprɑːdɪɡəl/',
+                meaning: '낭비하는, 방탕한',
+                example: 'The prodigal son finally returned home.',
+                category: '성격'
+            },
+            {
+                id: 62,
+                word: 'profane',
+                pronunciation: '/proʊˈfeɪn/',
+                meaning: '속된, 신성모독적인',
+                example: 'He used profane language that offended people.',
+                category: '행동'
+            },
+            {
+                id: 63,
+                word: 'prolific',
+                pronunciation: '/proʊˈlɪfɪk/',
+                meaning: '다작의, 많이 생산하는',
+                example: 'The prolific author writes many books a year.',
+                category: '성격'
+            },
+            {
+                id: 64,
+                word: 'propitious',
+                pronunciation: '/prəˈpɪʃəs/',
+                meaning: '유리한, 길한',
+                example: 'The weather was propitious for the outdoor event.',
+                category: '특성'
+            },
+            {
+                id: 65,
+                word: 'prosaic',
+                pronunciation: '/proʊˈzeɪɪk/',
+                meaning: '평범한, 단조로운',
+                example: 'The prosaic details of daily life can be boring.',
+                category: '특성'
+            },
+            {
+                id: 66,
+                word: 'provoke',
+                pronunciation: '/prəˈvoʊk/',
+                meaning: '자극하다, 화나게 하다',
+                example: 'Don\'t provoke him with your comments.',
+                category: '행동'
+            },
+            {
+                id: 67,
+                word: 'prudent',
+                pronunciation: '/ˈpruːdənt/',
+                meaning: '신중한, 분별 있는',
+                example: 'It\'s prudent to save money for the future.',
+                category: '성격'
+            },
+            {
+                id: 68,
+                word: 'qualm',
+                pronunciation: '/kwɑːm/',
+                meaning: '불안감, 의심',
+                example: 'I have no qualms about this decision.',
+                category: '감정'
+            },
+            {
+                id: 69,
+                word: 'quandary',
+                pronunciation: '/ˈkwɑːndəri/',
+                meaning: '곤란, 진퇴양난',
+                example: 'I was in a quandary about which job to choose.',
+                category: '감정'
+            },
+            {
+                id: 70,
+                word: 'quirky',
+                pronunciation: '/ˈkwɜːrki/',
+                meaning: '기이한, 독특한',
+                example: 'Her quirky sense of humor makes people laugh.',
+                category: '성격'
+            },
+            {
+                id: 71,
+                word: 'radiant',
+                pronunciation: '/ˈreɪdiənt/',
+                meaning: '빛나는, 환한',
+                example: 'She had a radiant smile on her face.',
+                category: '특성'
+            },
+            {
+                id: 72,
+                word: 'ravenous',
+                pronunciation: '/ˈrævənəs/',
+                meaning: '매우 배고픈, 탐욕스러운',
+                example: 'After the hike, I felt ravenous.',
+                category: '감정'
+            },
+            {
+                id: 73,
+                word: 'recalcitrant',
+                pronunciation: '/rɪˈkælsɪtrənt/',
+                meaning: '반항적인, 완고한',
+                example: 'The recalcitrant student refused to follow rules.',
+                category: '성격'
+            },
+            {
+                id: 74,
+                word: 'recluse',
+                pronunciation: '/ˈrɛkluːs/',
+                meaning: '은둔자, 외톨이',
+                example: 'He became a recluse after the incident.',
+                category: '성격'
+            },
+            {
+                id: 75,
+                word: 'reconcile',
+                pronunciation: '/ˈrɛkənsaɪl/',
+                meaning: '화해시키다, 조화시키다',
+                example: 'They finally reconciled after years of conflict.',
+                category: '행동'
+            },
+            {
+                id: 76,
+                word: 'redolent',
+                pronunciation: '/ˈrɛdələnt/',
+                meaning: '향기로운, 그 향이 풍기는',
+                example: 'The garden was redolent with the scent of flowers.',
+                category: '특성'
+            },
+            {
+                id: 77,
+                word: 'refute',
+                pronunciation: '/rɪˈfjuːt/',
+                meaning: '반박하다, 부인하다',
+                example: 'She refuted his argument with evidence.',
+                category: '행동'
+            },
+            {
+                id: 78,
+                word: 'rejuvenate',
+                pronunciation: '/rɪˈdʒuːvəneɪt/',
+                meaning: '활기를 되찾게 하다, 회춘하다',
+                example: 'The vacation rejuvenated my energy.',
+                category: '행동'
+            },
+            {
+                id: 79,
+                word: 'relentless',
+                pronunciation: '/rɪˈlɛntləs/',
+                meaning: '끈질긴, 가차 없는',
+                example: 'His relentless pursuit of success impressed us.',
+                category: '성격'
+            },
+            {
+                id: 80,
+                word: 'relinquish',
+                pronunciation: '/rɪˈlɪŋkwɪʃ/',
+                meaning: '포기하다, 양보하다',
+                example: 'He reluctantly relinquished his power.',
+                category: '행동'
+            },
+            {
+                id: 81,
+                word: 'reluctant',
+                pronunciation: '/rɪˈlʌktənt/',
+                meaning: '마지못하는, 꺼리는',
+                example: 'She was reluctant to speak in public.',
+                category: '감정'
+            },
+            {
+                id: 82,
+                word: 'remorse',
+                pronunciation: '/rɪˈmɔːrs/',
+                meaning: '후회, 자책',
+                example: 'He felt remorse for his actions.',
+                category: '감정'
+            },
+            {
+                id: 83,
+                word: 'rendezvous',
+                pronunciation: '/ˈrɑːndeɪˌvuː/',
+                meaning: '약속 장소, 만남',
+                example: 'We have a rendezvous at the coffee shop.',
+                category: '일상'
+            },
+            {
+                id: 84,
+                word: 'replete',
+                pronunciation: '/rɪˈpliːt/',
+                meaning: '가득 찬, 풍부한',
+                example: 'The meal was replete with delicious dishes.',
+                category: '특성'
+            },
+            {
+                id: 85,
+                word: 'reprehensible',
+                pronunciation: '/ˌrɛprɪˈhɛnsəbəl/',
+                meaning: '비난받을 만한, 용서할 수 없는',
+                example: 'His reprehensible behavior shocked everyone.',
+                category: '성격'
+            },
+            {
+                id: 86,
+                word: 'repress',
+                pronunciation: '/rɪˈprɛs/',
+                meaning: '억누르다, 억제하다',
+                example: 'She tried to repress her emotions.',
+                category: '행동'
+            },
+            {
+                id: 87,
+                word: 'reprieve',
+                pronunciation: '/rɪˈpriːv/',
+                meaning: '일시적 해제, 구제',
+                example: 'The student got a reprieve from the exam.',
+                category: '행동'
+            },
+            {
+                id: 88,
+                word: 'reprimand',
+                pronunciation: '/ˈrɛprɪmænd/',
+                meaning: '나무라다, 叱責하다',
+                example: 'The teacher reprimanded the student for cheating.',
+                category: '행동'
+            },
+            {
+                id: 89,
+                word: 'reproof',
+                pronunciation: '/rɪˈpruːf/',
+                meaning: '비난, 책망',
+                example: 'He accepted the reproof without complaint.',
+                category: '행동'
+            },
+            {
+                id: 90,
+                word: 'repugnant',
+                pronunciation: '/rɪˈpʌɡnənt/',
+                meaning: '혐오스러운, 역겨운',
+                example: 'The repugnant smell made me leave the room.',
+                category: '특성'
+            },
+            {
+                id: 91,
+                word: 'repulsive',
+                pronunciation: '/rɪˈpʌlsɪv/',
+                meaning: '혐오스러운, 밀어내는',
+                example: 'His repulsive manners offended everyone.',
+                category: '성격'
+            },
+            {
+                id: 92,
+                word: 'reputable',
+                pronunciation: '/ˈrɛpjətəbəl/',
+                meaning: '명성 있는, 평판 좋은',
+                example: 'She works for a reputable company.',
+                category: '특성'
+            },
+            {
+                id: 93,
+                word: 'requisite',
+                pronunciation: '/ˈrɛkwɪzɪt/',
+                meaning: '필수적인, 요구되는',
+                example: 'Experience is requisite for this job.',
+                category: '특성'
+            },
+            {
+                id: 94,
+                word: 'rescind',
+                pronunciation: '/rɪˈsɪnd/',
+                meaning: '취소하다, 철회하다',
+                example: 'The company rescinded the offer.',
+                category: '행동'
+            },
+            {
+                id: 95,
+                word: 'resilience',
+                pronunciation: '/rɪˈzɪliəns/',
+                meaning: '회복력, 탄력성',
+                example: 'Her resilience helped her overcome the challenge.',
+                category: '성격'
+            },
+            {
+                id: 96,
+                word: 'resolute',
+                pronunciation: '/ˈrɛzəluːt/',
+                meaning: '굳센, 결연한',
+                example: 'He was resolute in his decision.',
+                category: '성격'
+            },
+            {
+                id: 97,
+                word: 'resonate',
+                pronunciation: '/ˈrɛzəneɪt/',
+                meaning: '공명하다, 공감을 일으키다',
+                example: 'Her speech resonated with the audience.',
+                category: '행동'
+            },
+            {
+                id: 98,
+                word: 'respite',
+                pronunciation: '/ˈrɛspaɪt/',
+                meaning: '휴식, 일시적 해제',
+                example: 'I needed a respite from work.',
+                category: '감정'
+            },
+            {
+                id: 99,
+                word: 'restive',
+                pronunciation: '/ˈrɛstɪv/',
+                meaning: '안절부절못하는, 불안한',
+                example: 'The restive crowd demanded answers.',
+                category: '감정'
+            },
+            {
+                id: 100,
+                word: 'resurgence',
+                pronunciation: '/rɪˈsɜːrdʒəns/',
+                meaning: '재등장, 부활',
+                example: 'There was a resurgence of interest in vintage fashion.',
+                category: '특성'
+            }
+        ];
+
+        const categories = ['all', '일상', '성취', '성격', '감정', '특성', '행동'];
+        let currentIndex = 0;
+        let isFlipped = false;
+        let studied = new Set();
+        let currentFilter = 'all';
+        let filteredWords = [...words];
+
+        function initCategories() {
+            const container = document.getElementById('categoryButtons');
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'category-btn' + (cat === 'all' ? ' active' : '');
+                btn.textContent = cat === 'all' ? '전체' : cat;
+                btn.onclick = () => filterByCategory(cat);
+                container.appendChild(btn);
+            });
+        }
+
+        function filterByCategory(cat) {
+            currentFilter = cat;
+            currentIndex = 0;
+            isFlipped = false;
+            if (cat === 'all') {
+                filteredWords = [...words];
+            } else {
+                filteredWords = words.filter(w => w.category === cat);
+            }
+
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            updateDisplay();
+        }
+
+        function toggleCard() {
+            isFlipped = !isFlipped;
+            updateDisplay();
+        }
+
+        function nextWord() {
+            if (currentIndex < filteredWords.length - 1) {
+                currentIndex++;
+                isFlipped = false;
+                updateDisplay();
+            }
+        }
+
+        function prevWord() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                isFlipped = false;
+                updateDisplay();
+            }
+        }
+
+        function toggleStudied() {
+            const word = filteredWords[currentIndex];
+            if (studied.has(word.id)) {
+                studied.delete(word.id);
+            } else {
+                studied.add(word.id);
+            }
+            updateProgress();
+            updateStudyBtn();
+        }
+
+        function updateDisplay() {
+            updateCard();
+            updateNavButtons();
+            updateStudyBtn();
+            updateCounter();
+        }
+
+        function updateCard() {
+            const card = document.getElementById('card');
+            const word = filteredWords[currentIndex];
+
+            if (isFlipped) {
+                card.innerHTML = `
+                    <div class="card-label">뜻</div>
+                    <div class="card-meaning">${word.meaning}</div>
+                    <div class="card-divider">
+                        <div class="card-example-label">예문</div>
+                        <div class="card-example">${word.example}</div>
+                    </div>
+                `;
+            } else {
+                card.innerHTML = `
+                    <div class="card-label">영어 단어</div>
+                    <div class="card-word">${word.word}</div>
+                    <div class="card-pronunciation">${word.pronunciation}</div>
+                `;
+            }
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === filteredWords.length - 1;
+        }
+
+        function updateStudyBtn() {
+            const word = filteredWords[currentIndex];
+            const btn = document.getElementById('studyBtn');
+            if (studied.has(word.id)) {
+                btn.textContent = '✓ 학습 완료';
+                btn.classList.add('completed');
+            } else {
+                btn.textContent = '학습했어요';
+                btn.classList.remove('completed');
+            }
+        }
+
+        function updateCounter() {
+            document.getElementById('currentIndex').textContent = currentIndex + 1;
+            document.getElementById('totalIndex').textContent = filteredWords.length;
+        }
+
+        function updateProgress() {
+            const total = words.length;
+            const count = studied.size;
+            const percent = Math.round((count / total) * 100);
+
+            document.getElementById('studied').textContent = count;
+            document.getElementById('percentage').textContent = percent;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function init() {
+            document.getElementById('total').textContent = words.length;
+            initCategories();
+            updateDisplay();
+            updateProgress();
+        }
+
+        init();
+    </script>
+</body>
+</html>
